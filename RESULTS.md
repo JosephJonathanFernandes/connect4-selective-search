@@ -81,3 +81,21 @@ This implementation showed **no significant improvement in optimal-move rate** (
 1. **Fix `selective` budget allocation**: Run base iterative deepening to ~75–80% of the budget (or deepen only when time remains after a full base iteration) and use aspiration/PVS windows during re-search so re-searches complete more often without leaving unused budget.
 2. **Fix `random-control`**: Always include `res.best_move` in the random sample so `random-control` tests closeness rather than dropping the best move.
 3. **Evaluate on fresh splits**: Generate new, untouched `test` and `match_openings` sets before testing any of these fixes.
+
+---
+
+## 10. Follow-Up Experiment (v2) — Fresh Splits (`test_v2.jsonl`, `match_openings_v2.jsonl`)
+Fixes applied before running on fresh splits (`M=10, k=1` kept frozen):
+1. `base_budget` increased from `0.5 * budget_ms` to `0.75 * budget_ms` so `selective` uses nearly the full time budget.
+2. `random-control` fixed to always include `res.best_move` in `candidates`.
+
+### Primary Result (`5.0 ms/move`, `test_v2.jsonl` `n=1000`)
+- **Optimal-outcome rate**: `selective` **`89.0%`** (`890/1000`) vs. `uniform` **`88.6%`** (`886/1000`)
+  - Difference: **`+0.4%`** (`95% CI: [-0.28%, +1.08%]`), McNemar (`8` vs `4`) **$p = 0.3865$** (not significant)
+- **Search stats**: `uniform` `avg_depth=11.25`, `avg_ms=4.76`, `overruns=0`; `selective` `avg_depth=10.80`, `avg_ms=4.59`, `overruns=0`
+- **`random-control`**: `89.0%` (`101`), `89.1%` (`202`), `88.9%` (`303`) — indistinguishable from `selective`
+- **Match score** (`160` games): **`50.00%`** (`95% CI: [44.99%, 55.01%]`)
+
+### Secondary Results (`2.0 ms`, `10.0 ms`)
+- **`2.0 ms/move`**: `selective` `88.3%` vs. `uniform` `89.3%`, `diff=-1.0%` (`95% CI: [-2.00%, -0.00%]`), McNemar $p = 0.0776$; match `48.13%` (`95% CI: [44.25%, 52.00%]`); `random-control` `88.6%` (`101`), `88.2%` (`202`), `89.4%` (`303`).
+- **`10.0 ms/move`**: `selective` `89.4%` vs. `uniform` `89.9%`, `diff=-0.5%` (`95% CI: [-1.26%, +0.26%]`), McNemar $p = 0.3017$; match `47.50%` (`95% CI: [43.45%, 51.55%]`); `random-control` `89.1%` (`101`), `89.0%` (`202`), `89.0%` (`303`).

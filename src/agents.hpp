@@ -185,9 +185,9 @@ inline AgentResult run_selective(const Board& b, double budget_ms, Transposition
         }
     }
 
-    // Reserve ~40% of budget for base ID, ~60% for selective deepening?
-    // Or: run base ID up to half the budget, then deepen close moves with remaining budget.
-    TimeBudget base_budget(budget_ms * 0.5);
+    // Run base ID up to 75% of budget so we reach nearly the same depth as uniform
+    // and still have time for selective deepening.
+    TimeBudget base_budget(budget_ms * 0.75);
     int max_d = WIDTH * HEIGHT - b.moves_played();
     std::vector<std::pair<int, int>> last_root_scores; // (col, score)
 
@@ -257,12 +257,18 @@ inline AgentResult run_selective(const Board& b, double budget_ms, Transposition
     }
 
     if (use_random) {
-        std::vector<int> legal;
-        for (int col : MOVE_ORDER) if (b.can_play(col)) legal.push_back(col);
+        std::vector<int> others;
+        for (int col : MOVE_ORDER) {
+            if (b.can_play(col) && col != res.best_move) others.push_back(col);
+        }
         std::mt19937_64 rng(seed);
-        std::shuffle(legal.begin(), legal.end(), rng);
-        legal.resize(std::min(candidates.size(), legal.size()));
-        candidates = legal;
+        std::shuffle(others.begin(), others.end(), rng);
+        std::vector<int> rnd_cands = {res.best_move};
+        for (int c : others) {
+            if (rnd_cands.size() >= candidates.size()) break;
+            rnd_cands.push_back(c);
+        }
+        candidates = rnd_cands;
     }
 
     // Deepen candidates to depth d + extra_k; rank ONLY using depth d + extra_k scores.

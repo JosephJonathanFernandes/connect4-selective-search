@@ -88,9 +88,11 @@ void report_paired_diff(const char* label, int a_hits, int b_hits, int a_only, i
               << "McNemar (A_only=" << a_only << ", B_only=" << b_only << ") p=" << p_val << "\n";
 }
 
-int main() {
-    auto test = load_test("connect4-lazy-eval/data/splits/test.jsonl");
-    auto openings = load_test("connect4-lazy-eval/data/splits/match_openings.jsonl");
+int main(int argc, char** argv) {
+    std::string test_path = (argc > 1) ? argv[1] : "connect4-lazy-eval/data/splits/test.jsonl";
+    std::string openings_path = (argc > 2) ? argv[2] : "connect4-lazy-eval/data/splits/match_openings.jsonl";
+    auto test = load_test(test_path);
+    auto openings = load_test(openings_path);
     std::cout << "Loaded test=" << test.size() << ", match_openings=" << openings.size() << "\n";
 
     const int M = 10, k = 1;
