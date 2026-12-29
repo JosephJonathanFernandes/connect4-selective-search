@@ -32,13 +32,13 @@ At equal time per move on a CPU-only laptop, does re-searching only close root m
 ---
 
 ## 4. Secondary Results (`2.0 ms`, `10.0 ms`, Matches, Random-Control)
-- **Head-to-head matches** (`80` draw-rated 14–16 ply openings × 2 colour-swapped games = `160` games/budget, paired CIs):
+- **Head-to-head matches** (`80` draw-rated 14–16 ply openings × 2 colour-swapped games = `160` games/budget, paired CIs; note: `selective` used less time and ~1 ply less depth due to its own 50% base-budget cap and early return when only 1 move was within $M$, which handicapped it in matches):
   - `5.0 ms`: `selective` **`43.75%`** (`95% CI: [38.07%, 49.43%]`) vs. `uniform`
   - `2.0 ms`: `selective` **`46.88%`** (`95% CI: [41.62%, 52.13%]`) vs. `uniform`
   - `10.0 ms`: `selective` **`43.13%`** (`95% CI: [38.51%, 47.74%]`) vs. `uniform`
 - **`2.0 ms/move` (`test.jsonl`)**: `selective` `91.7%` vs. `uniform` `92.5%`, `diff=-0.8%` (`95% CI: [-1.76%, +0.16%]`), McNemar $p = 0.1530$; `uniform` `avg_depth=9.73`, `avg_ms=1.97`; `selective` `avg_depth=8.75`, `avg_ms=1.66`.
 - **`10.0 ms/move` (`test.jsonl`)**: `selective` `91.5%` vs. `uniform` `91.7%`, `diff=-0.2%` (`95% CI: [-1.24%, +0.84%]`), McNemar $p = 0.8501$; `uniform` `avg_depth=12.79`, `avg_ms=9.38`; `selective` `avg_depth=11.77`, `avg_ms=8.07`.
-- **`random-control` (`test.jsonl`)**:
+- **`random-control` (`test.jsonl`)** *(invalid for testing whether closeness matters, because it can drop the base best move when sampling)*:
   - `5.0 ms`: `89.3%` (`seed=101`), `88.4%` (`seed=202`), `88.3%` (`seed=303`)
   - `2.0 ms`: `88.3%` (`101`), `88.6%` (`202`), `88.3%` (`303`)
   - `10.0 ms`: `88.1%` (`101`), `88.3%` (`202`), `88.0%` (`303`)
