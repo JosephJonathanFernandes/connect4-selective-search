@@ -1,0 +1,5 @@
+*.exe
+external/
+__pycache__/
+*.pyc
+data/labelled_pool.jsonl
